@@ -8,8 +8,8 @@
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=3.4.4
-FROM docker.io/library/ruby:3.4.4-slim@sha256:4020c2d289c1266fe4a2ea1d0018c22c17435905c514c66f8437555da57723ad AS base
+ARG RUBY_VERSION=3.4.13
+FROM docker.io/library/ruby:3.4.13-slim-bookworm@sha256:8a935f9fb9ccac16cbb8d49c818208382966a8b17844b2d8d4e76fc904fe2642 AS base
 
 # Rails app lives here
 WORKDIR /rails
@@ -43,8 +43,8 @@ ENV BUNDLE_DEPLOYMENT="1" \
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
-ARG LIBHEIF_VERSION=1.23.2
-ARG LIBHEIF_SHA256=1405ed070421459b569ff49deab109b7f1a30a447e72a9b20a4154f774634a44
+ARG LIBHEIF_VERSION=1.23.7
+ARG LIBHEIF_SHA256=90e389caad285ca4946461d56d1c115e56bcbb5141d9038050282af91064fbc7
 # Install packages needed to build gems
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y curl libjemalloc2 libvips imagemagick postgresql-client libffi-dev build-essential git libpq-dev libyaml-dev pkg-config \
@@ -104,7 +104,7 @@ COPY --from=build /usr/local/bin/heif-* /usr/local/bin/
 COPY --from=build /usr/local/include/libheif /usr/local/include/libheif
 RUN ldconfig
 
-# Restrictive ImageMagick policy: only allow JPEG, PNG, HEIC, WEBP, PDF
+# Restrictive ImageMagick policy: only allow JPEG, PNG, WEBP read/write and HEIC read; all delegates disabled
 COPY config/imagemagick-policy.xml /etc/ImageMagick-6/policy.xml
 
 # Run and own only the runtime files as a non-root users for security

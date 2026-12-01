@@ -80,6 +80,7 @@ en:
           address: 'Mailing address'
           rejection_reason: 'Rejection reason'
           created_at: 'Account created'
+          groups: 'Groups'
           not_set: 'Not set'
       show:
         title: 'Authorization code'
