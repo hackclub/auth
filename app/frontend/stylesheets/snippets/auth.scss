@@ -178,6 +178,8 @@
       // Keep the link close to the label without letting the text touch.
       gap: 0.5rem;
 
+      justify-content: space-between;
+
       label {
         // Keep the input aligned with other fields in the grid.
         margin-bottom: 0.625rem;
