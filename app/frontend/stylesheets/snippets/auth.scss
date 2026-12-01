@@ -170,6 +170,24 @@
       margin-top: 0.375rem;
       display: block;
     }
+
+    .email-label-row {
+      display: flex;
+      // Align the label and link along their text baselines.
+      align-items: baseline;
+      // Keep the link close to the label without letting the text touch.
+      gap: 0.5rem;
+
+      label {
+        // Keep the input aligned with other fields in the grid.
+        margin-bottom: 0.625rem;
+      }
+
+      small {
+        // Remove the fieldset's vertical margins so the link fits neatly on the row.
+        margin: 0;
+      }
+    }
   }
 
   .grid {
