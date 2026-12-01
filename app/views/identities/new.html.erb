@@ -121,7 +121,15 @@
               <%= form.email_field :primary_email, required: true, placeholder: t("identities.email_placeholder"), autocomplete: "email", "aria-describedby": "emailHelp" %>
             </div>
           <% end %>
+        </div>
+          <small id="emailHelp">
+            <%= t ".email_code" %>
+            <% if @onboarding_scenario.is_a?(OnboardingScenarios::LegacyMigration) %>
+              <br>This needs to be the same email your Slack account is registered under.
+            <% end %>
+          </small>
 
+        <div class="grid">
           <% if @onboarding_scenario.form_fields.include?(:phone_number) %>
             <div>
               <%= form.label :phone_number, t("identities.phone_number") %>
@@ -139,12 +147,6 @@
             </div>
           <% end %>
         </div>
-        <small id="emailHelp">
-          <%= t ".email_code" %>
-          <% if @onboarding_scenario.is_a?(OnboardingScenarios::LegacyMigration) %>
-            <br>This needs to be the same email your Slack account is registered under.
-          <% end %>
-        </small>
       </fieldset>
     <% end %>
 
