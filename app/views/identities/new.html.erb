@@ -86,9 +86,12 @@
             <div>
               <%= form.label :last_name, t("identities.last_name") %>
               <%= form.text_field :last_name, required: true, placeholder: t("identities.hackworth"), autocomplete: "family-name", "aria-describedby": "nameHelp" %>
+
             </div>
           <% end %>
-
+        </div>
+        <small id="nameHelp">* <%= t ".not_necessarily_legal_name" %></small>
+        <div class="grid">
           <% if @onboarding_scenario.form_fields.include?(:birthday) %>
             <div>
               <%= form.label :birthday, t("identities.birthday") %>
@@ -96,7 +99,6 @@
             </div>
           <% end %>
         </div>
-          <small id="nameHelp">* <%= t ".not_necessarily_legal_name" %></small>
 
       </fieldset>
     <% end %>
@@ -107,9 +109,11 @@
           <% if @identity.primary_email.present? %>
             <%= form.hidden_field :primary_email, value: @identity.primary_email %>
             <div>
-              <%= form.label :primary_email, t("identities.email") %>
+              <div class="email-label-row">
+                <%= form.label :primary_email, t("identities.email") %>
+                <small><a href="#" onclick="history.back(); return false;"><%= t("identities.new.wrong_email") %></a></small>
+              </div>
               <input type="text" value="<%= @identity.primary_email %>" disabled aria-disabled="true" autocomplete="email">
-              <small><a href="#" onclick="history.back(); return false;"><%= t("identities.new.wrong_email") %></a></small>
             </div>
           <% elsif @onboarding_scenario.form_fields.include?(:primary_email) %>
             <div>
@@ -117,7 +121,15 @@
               <%= form.email_field :primary_email, required: true, placeholder: t("identities.email_placeholder"), autocomplete: "email", "aria-describedby": "emailHelp" %>
             </div>
           <% end %>
+        </div>
+          <small id="emailHelp">
+            <%= t ".email_code" %>
+            <% if @onboarding_scenario.is_a?(OnboardingScenarios::LegacyMigration) %>
+              <br>This needs to be the same email your Slack account is registered under.
+            <% end %>
+          </small>
 
+        <div class="grid">
           <% if @onboarding_scenario.form_fields.include?(:phone_number) %>
             <div>
               <%= form.label :phone_number, t("identities.phone_number") %>
@@ -135,12 +147,6 @@
             </div>
           <% end %>
         </div>
-        <small id="emailHelp">
-          <%= t ".email_code" %>
-          <% if @onboarding_scenario.is_a?(OnboardingScenarios::LegacyMigration) %>
-            <br>This needs to be the same email your Slack account is registered under.
-          <% end %>
-        </small>
       </fieldset>
     <% end %>
 
