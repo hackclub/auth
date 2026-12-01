@@ -86,9 +86,12 @@
             <div>
               <%= form.label :last_name, t("identities.last_name") %>
               <%= form.text_field :last_name, required: true, placeholder: t("identities.hackworth"), autocomplete: "family-name", "aria-describedby": "nameHelp" %>
+
             </div>
           <% end %>
-
+        </div>
+        <small id="nameHelp">* <%= t ".not_necessarily_legal_name" %></small>
+        <div class="grid">
           <% if @onboarding_scenario.form_fields.include?(:birthday) %>
             <div>
               <%= form.label :birthday, t("identities.birthday") %>
@@ -96,7 +99,6 @@
             </div>
           <% end %>
         </div>
-          <small id="nameHelp">* <%= t ".not_necessarily_legal_name" %></small>
 
       </fieldset>
     <% end %>
