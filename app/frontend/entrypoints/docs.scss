@@ -435,6 +435,7 @@
       font-size: 0.9em;
       color: var(--pico-primary);
       font-weight: 500;
+      overflow-wrap: anywhere;
     }
 
     pre {
@@ -455,6 +456,7 @@
         white-space: pre;
         color: var(--pico-color);
         font-weight: 400;
+        overflow-wrap: normal;
       }
     }
 
