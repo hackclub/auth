@@ -29,6 +29,10 @@
     <% if params[:return_to].present? %>
       <%= hidden_field_tag :return_to, params[:return_to] %>
     <% end %>
+    <%# Pass through UTM params if present %>
+    <% @utm_params&.each do |key, value| %>
+      <%= hidden_field_tag key, value %>
+    <% end %>
     <% if @identity.suggested_email.present? %>
       <div class="banner warning" aria-live="polite" data-suggested-email="<%= @identity.suggested_email %>">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
