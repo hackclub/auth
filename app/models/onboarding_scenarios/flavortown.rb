@@ -24,13 +24,11 @@ module OnboardingScenarios
 
     def form_fields = [ :first_name, :last_name, :primary_email, :birthday, :country ]
 
-    def slack_user_type = :multi_channel_guest
-
     def next_action = :home
 
     def slack_onboarding_flow = :internal_tutorial
 
-    def slack_channels = chans(:flavortown_bulletin, :flavortown_esplanade, :flavortown_help, :identity_help, :help)
+    def slack_channels = chans(:flavortown_bulletin, :flavortown_esplanade, :flavortown_help, :identity_help, :help) | promotion_channels
 
     def promotion_channels = chans(:flavortown_construction, :library, :lounge, :welcome, :happenings, :community, :neighbourhood, :pyramid_scheme)
 

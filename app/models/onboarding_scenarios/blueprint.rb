@@ -6,9 +6,7 @@ module OnboardingScenarios
 
     def form_fields = [ :first_name, :last_name, :primary_email, :birthday, :country ]
 
-    def slack_user_type = :multi_channel_guest
-
-    def slack_channels = chans(:blueprint, :blueprint_support, :blueprint_announcements, :blueprint_drafts, :identity_help, :welcome_to_hack_club, :help)
+    def slack_channels = chans(:blueprint, :blueprint_support, :blueprint_announcements, :blueprint_drafts, :identity_help, :welcome_to_hack_club, :help) | promotion_channels
 
     def next_action = :home
 

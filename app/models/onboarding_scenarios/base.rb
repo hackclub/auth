@@ -46,10 +46,9 @@ module OnboardingScenarios
     def accepts_under13 = false
 
     # Slack provisioning settings
-    # Returns :full_member or :multi_channel_guest
-    def slack_user_type = :multi_channel_guest
+    def slack_user_type = :full_member
 
-    # Returns array of channel names/IDs for multi-channel guests during onboarding
+    # Returns array of channel names/IDs for onboarding
     def slack_channels = []
 
     # Returns array of channel names/IDs to add when promoting guest to full member
