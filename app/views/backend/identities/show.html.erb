@@ -140,6 +140,16 @@
       <% if @identity.legacy_migrated? %>
         <row><span style="min-width: 16ch; color: var(--foreground2);">migrated</span> <%= @identity.legacy_migrated_at&.strftime("%b %d, %Y") %></row>
       <% end %>
+      <% if @identity.initial_utm.present? %>
+        <row>
+          <span style="min-width: 16ch; color: var(--foreground2);">utm</span>
+          <row gap-="1" style="flex-wrap: wrap;">
+            <% @identity.initial_utm.each do |key, value| %>
+              <span is-="badge" variant-="foreground2"><%= key.delete_prefix("utm_") %>: <%= value %></span>
+            <% end %>
+          </row>
+        </row>
+      <% end %>
     </column>
     <column style="flex: 1; min-width: 30ch;">
       <row>
