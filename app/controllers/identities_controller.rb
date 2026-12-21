@@ -7,7 +7,7 @@ class IdentitiesController < ApplicationController
     before_action :set_identity, except: [ :new, :create ]
     before_action :set_onboarding_scenario, only: [ :new, :create ]
     before_action :set_return_to, only: [ :new, :create ]
-    before_action :ensure_no_user!, only: [ :new, :create ]
+    before_action :ensure_no_user_or_join_program!, only: [ :new, :create ]
 
     helper_method :portal_onboarding_scenario
 
@@ -67,6 +67,10 @@ class IdentitiesController < ApplicationController
             if existing_identity.present?
               track_event("signup.existing_account", scenario: analytics_scenario)
               flash[:info] = t(".account_exists")
+              # Keep a dedicated join scenario with this browser's login
+              # attempt without allowing a query parameter to grant arbitrary
+              # program-channel access.
+              session[:join_onboarding_scenario] = @onboarding_scenario.class.slug
               return redirect_to login_path(email: attrs[:primary_email], return_to: @return_to)
             end
         end
@@ -160,6 +164,25 @@ class IdentitiesController < ApplicationController
     end
 
     private
+
+    def ensure_no_user_or_join_program!
+        return ensure_no_user! unless identity_signed_in?
+        return ensure_no_user! unless params[:route_context] == "join" && @onboarding_scenario.add_existing_slack_user_to_channels?
+
+        slack_id = current_identity.slack_id
+        if slack_id.blank?
+          result = SCIMService.find_or_create_user(identity: current_identity, scenario: @onboarding_scenario)
+          unless result[:success]
+            flash[:error] = "We couldn't add you to Waypoint just now. Please try again shortly."
+            return redirect_to root_path
+          end
+          slack_id = result[:slack_id]
+          current_identity.update!(slack_id:)
+        end
+
+        SlackService.add_to_channels(user_id: slack_id, channel_ids: @onboarding_scenario.slack_channels)
+        redirect_to "https://hackclub.slack.com/app_redirect?channel=#{@onboarding_scenario.slack_channels.first}", allow_other_host: true
+    end
 
     def set_identity
         @identity = current_identity

@@ -83,6 +83,13 @@ class LoginAttempt < ApplicationRecord
     factors
   end
 
+  def onboarding_scenario_instance
+    scenario_class = OnboardingScenarios::Base.find_by_slug(onboarding_scenario)
+    return scenario_class.new(identity) if scenario_class
+
+    identity.onboarding_scenario_instance
+  end
+
   private
 
   def required_authentication_factors_count
