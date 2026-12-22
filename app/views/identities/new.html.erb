@@ -13,145 +13,148 @@
     <% if @age_restriction %>
       <div class="banner warning">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
         </svg>
         <%= @age_restriction %>
       </div>
       <br>
     <% end %>
 
-  <%= form_with model: @identity, url: request.path, method: :post, local: true do |form| %>
-    <%# Pass through email_token as hidden for legacy flows %>
-    <% if params[:email_token].present? %>
-      <%= hidden_field_tag :email_token, params[:email_token] %>
-    <% end %>
-    <%# Pass through return_to if present %>
-    <% if params[:return_to].present? %>
-      <%= hidden_field_tag :return_to, params[:return_to] %>
-    <% end %>
-    <% if @identity.suggested_email.present? %>
-      <div class="banner warning" aria-live="polite" data-suggested-email="<%= @identity.suggested_email %>">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
-        </svg>
-        <span><%= t(".email_typo_html", suggested: @identity.suggested_email) %></span>
-        <div class="banner-actions">
-          <button type="button" class="secondary small-btn" onclick="
-            var suggested = this.closest('[data-suggested-email]').dataset.suggestedEmail;
-            var hidden = document.querySelector('input[type=hidden][name*=primary_email]');
-            var visible = document.querySelector('input[type=email][name*=primary_email]');
-            if (hidden) hidden.value = suggested;
-            if (visible) visible.value = suggested;
-            this.closest('form').submit();
-          ">
-            <%= t(".email_typo_fix") %>
-          </button>
-          <% if @identity.typo_dismissable %>
+    <%= form_with model: @identity, url: request.path, method: :post, local: true do |form| %>
+      <%# Pass through email_token as hidden for legacy flows %>
+      <% if params[:email_token].present? %>
+        <%= hidden_field_tag :email_token, params[:email_token] %>
+      <% end %>
+      <%# Pass through return_to if present %>
+      <% if params[:return_to].present? %>
+        <%= hidden_field_tag :return_to, params[:return_to] %>
+      <% end %>
+      <% if @identity.suggested_email.present? %>
+        <div class="banner warning" aria-live="polite" data-suggested-email="<%= @identity.suggested_email %>">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"/>
+          </svg>
+          <span><%= t(".email_typo_html", suggested: @identity.suggested_email) %></span>
+          <div class="banner-actions">
             <button type="button" class="secondary small-btn" onclick="
-              var f = this.closest('form');
-              var inp = document.createElement('input');
-              inp.type = 'hidden'; inp.name = 'email_typo_confirmed'; inp.value = '1';
-              f.appendChild(inp);
-              f.submit();
+            var suggested = this.closest('[data-suggested-email]').dataset.suggestedEmail;
+              var hidden = document.querySelector('input[type=hidden][name*=primary_email]');
+              var visible = document.querySelector('input[type=email][name*=primary_email]');
+              if (hidden) hidden.value = suggested;
+              if (visible) visible.value = suggested;
+              this.closest('form').submit();
             ">
-              <%= t(".email_typo_dismiss") %>
+              <%= t(".email_typo_fix") %>
             </button>
-          <% end %>
+            <% if @identity.typo_dismissable %>
+              <button type="button" class="secondary small-btn" onclick="
+              var f = this.closest('form');
+                var inp = document.createElement('input');
+                inp.type = 'hidden'; inp.name = 'email_typo_confirmed'; inp.value = '1';
+                f.appendChild(inp);
+                f.submit();
+              ">
+                <%= t(".email_typo_dismiss") %>
+              </button>
+            <% end %>
+          </div>
         </div>
-      </div>
-    <% end %>
-    <% other_errors = @identity.errors.reject { |e| e.type == :typo } %>
-    <% if other_errors.any? %>
-      <div class="banner danger" aria-live="polite">
-        <h4><%= pluralize(other_errors.count, "issue") %> prevented this from being saved:</h4>
-        <ul>
-          <% other_errors.each do |error| %>
-            <li><%= error.full_message %></li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
-
-    <% if (@onboarding_scenario.form_fields & [:first_name, :last_name, :birthday]).any? %>
-      <fieldset>
-        <div class="grid">
-          <% if @onboarding_scenario.form_fields.include?(:first_name) %>
-            <div>
-              <%= form.label :first_name, t("identities.first_name") %>
-              <%= form.text_field :first_name, required: true, placeholder: t("identities.fiona"), autocomplete: "given-name", "aria-describedby": "nameHelp" %>
-            </div>
-          <% end %>
-
-          <% if @onboarding_scenario.form_fields.include?(:last_name) %>
-            <div>
-              <%= form.label :last_name, t("identities.last_name") %>
-              <%= form.text_field :last_name, required: true, placeholder: t("identities.hackworth"), autocomplete: "family-name", "aria-describedby": "nameHelp" %>
-
-            </div>
-          <% end %>
+      <% end %>
+      <% other_errors = @identity.errors.reject { |e| e.type == :typo } %>
+      <% if other_errors.any? %>
+        <div class="banner danger" aria-live="polite">
+          <h4><%= pluralize(other_errors.count, "issue") %> prevented this from being saved:</h4>
+          <ul>
+            <% other_errors.each do |error| %>
+              <li><%= error.full_message %></li>
+            <% end %>
+          </ul>
         </div>
-        <small id="nameHelp">* <%= t ".not_necessarily_legal_name" %></small>
-        <div class="grid">
-          <% if @onboarding_scenario.form_fields.include?(:birthday) %>
-            <div>
-              <%= form.label :birthday, t("identities.birthday") %>
-              <%= form.date_field :birthday, required: true, autocomplete: "bday" %>
-            </div>
-          <% end %>
-        </div>
+      <% end %>
 
-      </fieldset>
-    <% end %>
+      <% if (@onboarding_scenario.form_fields & [:first_name, :last_name, :birthday]).any? %>
+        <fieldset>
+          <div class="grid">
+            <% if @onboarding_scenario.form_fields.include?(:first_name) %>
+              <div>
+                <%= form.label :first_name, t("identities.first_name") %>
+                <%= form.text_field :first_name, required: true, placeholder: t("identities.fiona"), autocomplete: "given-name", "aria-describedby": "nameHelp" %>
+              </div>
+            <% end %>
 
-    <% if (@onboarding_scenario.form_fields & [:primary_email, :phone_number, :country]).any? || @identity.primary_email.present? %>
-      <fieldset>
-        <div class="grid">
-          <% if @identity.primary_email.present? %>
-            <%= form.hidden_field :primary_email, value: @identity.primary_email %>
-            <div>
-              <div class="email-label-row">
+            <% if @onboarding_scenario.form_fields.include?(:last_name) %>
+              <div>
+                <%= form.label :last_name, t("identities.last_name") %>
+                <%= form.text_field :last_name, required: true, placeholder: t("identities.hackworth"), autocomplete: "family-name", "aria-describedby": "nameHelp" %>
+
+              </div>
+            <% end %>
+          </div>
+          <small id="nameHelp">* <%= t ".not_necessarily_legal_name" %></small>
+        </fieldset>
+        <fieldset>
+          <div class="grid">
+            <% if @onboarding_scenario.form_fields.include?(:birthday) %>
+              <div>
+                <%= form.label :birthday, t("identities.birthday") %>
+                <%= form.date_field :birthday, required: true, autocomplete: "bday" %>
+              </div>
+            <% end %>
+          </div>
+
+        </fieldset>
+      <% end %>
+
+      <% if (@onboarding_scenario.form_fields & [:primary_email, :phone_number, :country]).any? || @identity.primary_email.present? %>
+        <fieldset>
+          <div class="grid">
+            <% if @identity.primary_email.present? %>
+              <%= form.hidden_field :primary_email, value: @identity.primary_email %>
+              <div>
                 <%= form.label :primary_email, t("identities.email") %>
+                <input type="text" value="<%= @identity.primary_email %>" disabled aria-disabled="true" autocomplete="email">
                 <small><a href="#" onclick="history.back(); return false;"><%= t("identities.new.wrong_email") %></a></small>
               </div>
-              <input type="text" value="<%= @identity.primary_email %>" disabled aria-disabled="true" autocomplete="email">
-            </div>
-          <% elsif @onboarding_scenario.form_fields.include?(:primary_email) %>
-            <div>
-              <%= form.label :primary_email, t("identities.email") %>
-              <%= form.email_field :primary_email, required: true, placeholder: t("identities.email_placeholder"), autocomplete: "email", "aria-describedby": "emailHelp" %>
-            </div>
-          <% end %>
-        </div>
+            <% elsif @onboarding_scenario.form_fields.include?(:primary_email) %>
+              <div>
+                <%= form.label :primary_email, t("identities.email") %>
+                <%= form.email_field :primary_email, required: true, placeholder: t("identities.email_placeholder"), autocomplete: "email", "aria-describedby": "emailHelp" %>
+              </div>
+            <% end %>
+          </div>
           <small id="emailHelp">
             <%= t ".email_code" %>
             <% if @onboarding_scenario.is_a?(OnboardingScenarios::LegacyMigration) %>
               <br>This needs to be the same email your Slack account is registered under.
             <% end %>
           </small>
+        </fieldset>
 
-        <div class="grid">
-          <% if @onboarding_scenario.form_fields.include?(:phone_number) %>
-            <div>
-              <%= form.label :phone_number, t("identities.phone_number") %>
-              <%= form.telephone_field :phone_number, required: true, placeholder: t("identities.phone_number_placeholder"), autocomplete: "tel" %>
-            </div>
-          <% end %>
+        <fieldset>
+          <div class="grid">
+            <% if @onboarding_scenario.form_fields.include?(:phone_number) %>
+              <div>
+                <%= form.label :phone_number, t("identities.phone_number") %>
+                <%= form.telephone_field :phone_number, required: true, placeholder: t("identities.phone_number_placeholder"), autocomplete: "tel" %>
+              </div>
+            <% end %>
 
-          <% if @onboarding_scenario.form_fields.include?(:country) %>
-            <div>
-              <%= form.label :country, t("identities.country") %>
-<%= form.collection_select :country, Identity.countries_for_select,
-                             :first, :last,
-                             { include_blank: t("identities.country_select") },
-                             { required: true, autocomplete: "country-name", "x-ref": "countrySelect", "@change": "checkSanctioned()" } %>
-            </div>
-          <% end %>
-        </div>
-      </fieldset>
+
+            <% if @onboarding_scenario.form_fields.include?(:country) %>
+              <div>
+                <%= form.label :country, t("identities.country") %>
+                <%= form.collection_select :country, Identity.countries_for_select,
+                                           :first, :last,
+                                           { include_blank: t("identities.country_select") },
+                                           { required: true, autocomplete: "country-name", "x-ref": "countrySelect", "@change": "checkSanctioned()" } %>
+              </div>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <%= internal_content(:cedar_frost_window) %>
+      <%= form.submit "#{t ".continue"} →", disabled: @age_restriction.present? %>
     <% end %>
-
-    <%= internal_content(:cedar_frost_window) %>
-    <%= form.submit "#{t ".continue"} →", disabled: @age_restriction.present? %>
-  <% end %>
   </div>
 </div>
