@@ -14,7 +14,7 @@ module OnboardingScenarios
     def next_action = :home
 
     def logo_path = "images/waypoint/waypoint-star.webp"
-    def background_path = "images/waypoint/waypoint-banner.png"
-    def dark_mode_background_path = "images/waypoint/waypoint-banner.png"
+    def background_path = "images/waypoint/waypoint-banner.webp"
+    def dark_mode_background_path = "images/waypoint/waypoint-banner.webp"
   end
 end

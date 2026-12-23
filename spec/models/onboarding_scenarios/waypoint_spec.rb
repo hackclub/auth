@@ -16,6 +16,6 @@ RSpec.describe OnboardingScenarios::Waypoint do
 
   it "uses Waypoint's supplied branding" do
     expect(scenario.logo_path).to eq("images/waypoint/waypoint-star.webp")
-    expect(scenario.background_path).to eq("images/waypoint/waypoint-banner.png")
+    expect(scenario.background_path).to eq("images/waypoint/waypoint-banner.webp")
   end
 end
