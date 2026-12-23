@@ -13,7 +13,7 @@ module OnboardingScenarios
     def slack_onboarding_flow = :internal_tutorial
     def next_action = :home
 
-    def logo_path = "images/waypoint/waypoint-star.png"
+    def logo_path = "images/waypoint/waypoint-star.webp"
     def background_path = "images/waypoint/waypoint-banner.png"
     def dark_mode_background_path = "images/waypoint/waypoint-banner.png"
   end
