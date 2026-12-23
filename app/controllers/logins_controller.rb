@@ -31,14 +31,12 @@ class LoginsController < ApplicationController
             return
         end
 
-        scenario = requested_scenario
         attempt = LoginAttempt.create!(
             identity: identity,
             authentication_factors: {},
             provenance: "login",
-            next_action: scenario&.next_action&.to_s || "home",
-            return_to: @return_to,
-            onboarding_scenario: scenario&.class&.slug
+            next_action: "home",
+            return_to: @return_to
         )
 
         # Store fingerprint info in session for later use
@@ -253,7 +251,7 @@ class LoginsController < ApplicationController
         @attempt = LoginAttempt.incomplete.active.find_by_hashid!(params[:id])
 
         @identity = @attempt.identity
-        @onboarding_scenario = @attempt.onboarding_scenario_instance
+        @onboarding_scenario = @identity.onboarding_scenario_instance
     rescue ActiveRecord::RecordNotFound
         flash[:error] = "Invalid login attempt, please start again"
         redirect_to login_path
@@ -336,11 +334,9 @@ class LoginsController < ApplicationController
 
         track_event("login.completed", has_mfa: @identity.use_two_factor_authentication?, next_action: @attempt.next_action, scenario: analytics_scenario_from_return_to(@attempt.return_to))
 
-        scenario = scenario_for_attempt(@attempt)
+        scenario = scenario_for_identity(@identity)
         if @identity.slack_id.blank? && !@identity.disallow_slack && (scenario.should_create_slack? || @attempt.next_action == "slack")
             provision_slack_on_first_login(scenario)
-        elsif @identity.slack_id.present? && scenario.add_existing_slack_user_to_channels? && scenario.slack_channels.any?
-            SlackService.add_to_channels(user_id: @identity.slack_id, channel_ids: scenario.slack_channels)
         end
 
         if @attempt.next_action == "slack"
@@ -444,13 +440,7 @@ class LoginsController < ApplicationController
         render "saml/error", layout: "application", status: :forbidden
     end
 
-    def requested_scenario
-        slug = session.delete(:join_onboarding_scenario).to_s
-        scenario_class = OnboardingScenarios::Base.find_by_slug(slug)
-        scenario_class&.new(nil)
-    end
-
-    def scenario_for_attempt(attempt)
-        attempt.onboarding_scenario_instance
+    def scenario_for_identity(identity)
+        identity.onboarding_scenario_instance
     end
 end

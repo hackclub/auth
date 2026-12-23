@@ -64,11 +64,6 @@ module OnboardingScenarios
     # Whether this scenario should provision a Slack account
     def should_create_slack? = true
 
-    # Program join links can opt into adding an existing Slack member to their
-    # dedicated channels. Defaults to false so a normal Auth login never
-    # changes an existing member's workspace membership.
-    def add_existing_slack_user_to_channels? = false
-
     # Whether Ralsei should message users via DM instead of a channel
     def use_dm_channel? = false
 

@@ -71,9 +71,6 @@ module SlackService
           client.conversations_invite(channel: channel_id, users: user_id)
           Rails.logger.info "Added user #{user_id} to channel #{channel_id}"
         rescue => e
-          # Channel assignment is intentionally repeatable: a participant can
-          # use a program's join link again after already being invited.
-          next if e.message.include?("already_in_channel")
           Rails.logger.error "Failed to add user #{user_id} to channel #{channel_id}: #{e.message}"
           Sentry.capture_exception(e,
             level: :error,

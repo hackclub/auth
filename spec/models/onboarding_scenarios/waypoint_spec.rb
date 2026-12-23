@@ -7,12 +7,11 @@ RSpec.describe OnboardingScenarios::Waypoint do
     expect(described_class.slug).to eq("waypoint")
   end
 
-  it "creates a two-channel guest without the general Slack tutorial" do
-    expect(scenario.slack_user_type).to eq(:multi_channel_guest)
+  it "uses the standard full-member onboarding flow with Waypoint channels" do
+    expect(scenario.slack_user_type).to eq(:full_member)
     expect(scenario.slack_channels).to eq([ "C0ASG1GCBA8", "C0AT6MV6SN4" ])
-    expect(scenario.slack_onboarding_flow).to eq(:external_program)
-    expect(scenario.add_existing_slack_user_to_channels?).to be(true)
-    expect(scenario.next_action).to eq(:slack)
+    expect(scenario.slack_onboarding_flow).to eq(:internal_tutorial)
+    expect(scenario.next_action).to eq(:home)
   end
 
   it "uses Waypoint's supplied branding" do
