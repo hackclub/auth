@@ -6,6 +6,7 @@ shared:
   allow_adult_registration_2026_05_28: allows users 19+ to register without an adult-accepting program
   app_card_stardance_2026_05_30: enables Stardance app card on the welcome page
   app_card_phantom_2026_11_06: enables Phantom app card on the welcome page
+  app_card_embassy_2026_12_24: enables Embassy app card on the welcome page
   app_card_beest_2026_04_03: enables Beest app card on the welcome page
   app_card_flavortown_2025_12_09: enables Flavortown app card on the welcome page
   app_card_hctg_2026_03_19: enables HCTG app card on the welcome page
