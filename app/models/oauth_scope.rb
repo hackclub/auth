@@ -22,7 +22,7 @@ class OAuthScope
     slack_id: "slack",
     legal_name: "card-id",
     groups: "admin",
-    created_at: "clock",
+    created_at: "clock"
   }.freeze
 
   ALL = [
