@@ -8,9 +8,7 @@ module OnboardingScenarios
 
     def form_fields = [ :first_name, :last_name, :primary_email, :birthday, :country ]
 
-    def slack_user_type = :multi_channel_guest
-
-    def slack_channels = chans(:campfire, :campfire_bulletin, :campfire_help, :welcome_to_hack_club, :identity_help, :help)
+    def slack_channels = chans(:campfire, :campfire_bulletin, :campfire_help, :welcome_to_hack_club, :identity_help, :help) | promotion_channels
 
     def slack_onboarding_flow = :internal_tutorial
 
