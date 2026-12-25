@@ -23,8 +23,6 @@ class Components::Sidebar < Components::Base
       render_navigation
       render_user_section if signed_in?
     end
-
-    render_toggle_script
   end
 
   private
@@ -80,7 +78,7 @@ class Components::Sidebar < Components::Base
   end
 
   def render_mobile_toggle
-    button(class: "sidebar-toggle", onclick: safe("toggleSidebar()"), "aria-label": "Toggle sidebar") do
+    button(class: "sidebar-toggle", data_sidebar_toggle: "sidebar", "aria-label": "Toggle sidebar") do
       svg(
         width: "24",
         height: "24",
@@ -98,7 +96,7 @@ class Components::Sidebar < Components::Base
     end
   end
 
-  def render_overlay = div(class: "sidebar-overlay", onclick: safe("toggleSidebar()"))
+  def render_overlay = div(class: "sidebar-overlay", data_sidebar_toggle: "sidebar", data_sidebar_overlay: "sidebar")
 
   def render_navigation
     div(class: "sidebar-nav") do
@@ -168,19 +166,6 @@ class Components::Sidebar < Components::Base
       end
     end
     render Components::EnvironmentBanner.new
-  end
-
-  def render_toggle_script
-    script do
-      raw safe <<~JS
-        function toggleSidebar() {
-          const sidebar = document.getElementById('sidebar');
-          const overlay = document.querySelector('.sidebar-overlay');
-          sidebar.classList.toggle('mobile-open');
-          overlay.classList.toggle('active');
-        }
-      JS
-    end
   end
 
   # one query on every page: is this identity a directory person, and do they hold a live grant

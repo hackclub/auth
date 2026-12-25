@@ -11,5 +11,5 @@
   <%= vite_stylesheet_tag scenario.stylesheet_path %>
 <% end %>
 <% if scenario&.class&.slug %>
-  <script>document.body.classList.add("scenario-<%= j scenario.class.slug %>")</script>
+  <script nonce="<%= content_security_policy_nonce %>">document.body.classList.add("scenario-<%= j scenario.class.slug %>")</script>
 <% end %>

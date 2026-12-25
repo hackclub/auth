@@ -144,9 +144,9 @@
         <span><%= t("directory.people.show.add_to_group") %></span>
       </div>
       <%# the action is filled in once a group is picked, so the per-form token (bound to "#") would never match; use the session-wide one %>
-      <%= form_with url: "#", method: :post, local: true, id: "add-to-group-form", authenticity_token: form_authenticity_token, data: { membership_url_template: directory_collection_memberships_path('__SLUG__') } do |f| %>
+      <%= form_with url: "#", method: :post, local: true, id: "add-to-group-form", authenticity_token: form_authenticity_token do |f| %>
         <div class="dir-section-form">
-          <%= f.text_field :collection_slug, placeholder: t("directory.people.show.pick_group"), style: "flex: 1;", data: { directory_picker: true, scope: "groups", url: directory_picker_search_path }, onchange: "this.form.action = this.form.dataset.membershipUrlTemplate.replace('__SLUG__', this.value)" %>
+          <%= f.text_field :collection_slug, placeholder: t("directory.people.show.pick_group"), style: "flex: 1;", data: { directory_picker: true, scope: "groups", url: directory_picker_search_path, form_action: directory_collection_memberships_path("__VALUE__") } %>
           <input type="hidden" name="member_person_id" value="<%= @person.id %>">
           <input type="date" name="expires_at" min="<%= Directory::Expiry.first_selectable_date.iso8601 %>" style="border: none; width: auto;" title="expiry (optional)">
           <button type="submit" size-="small"><%= t("directory.people.show.add_btn") %></button>

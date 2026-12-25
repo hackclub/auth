@@ -27,7 +27,7 @@
         <%= message %>
       </div>
       <% if auto_dismiss %>
-        <script>
+        <script nonce="<%= content_security_policy_nonce %>">
           setTimeout(() => {
             const banners = document.querySelectorAll('#async_flash .banner');
             const el = banners[banners.length - 1];

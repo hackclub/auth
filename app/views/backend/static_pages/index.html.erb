@@ -51,7 +51,7 @@
 
       <div is-="separator"></div>
 
-      <a href="#" onclick="window.openKbar && window.openKbar(); return false;" data-navigable-item>
+      <a href="#" data-open-kbar data-navigable-item>
         <span style="flex: 1;">Go anywhere</span>
         <span style="color: var(--foreground2);"><kbd>⌘K</kbd></span>
       </a>
@@ -65,16 +65,16 @@
 
     <row gap-="2" align-="center center" pad-="1 0" style="color: var(--foreground2);">
       <row gap-="1" align-="center">
-        <button size-="small" variant-="background2" onclick="document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowUp', bubbles: true}))">↑</button>
-        <button size-="small" variant-="background2" onclick="document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', bubbles: true}))">↓</button>
+        <button size-="small" variant-="background2" data-press-key="ArrowUp">↑</button>
+        <button size-="small" variant-="background2" data-press-key="ArrowDown">↓</button>
         navigate
       </row>
       <row gap-="1" align-="center">
-        <button size-="small" variant-="background2" onclick="document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))">↵</button>
+        <button size-="small" variant-="background2" data-press-key="Enter">↵</button>
         open
       </row>
       <row gap-="1" align-="center">
-        <button size-="small" variant-="background2" onclick="window.openKbar && window.openKbar()">⌘K</button>
+        <button size-="small" variant-="background2" data-open-kbar>⌘K</button>
         search
       </row>
     </row>

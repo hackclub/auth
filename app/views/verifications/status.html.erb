@@ -9,7 +9,7 @@
     <%= render @latest_verification.status_pending_partial,
          verification: @latest_verification, identity: @identity %>
 
-    <script>
+    <script nonce="<%= content_security_policy_nonce %>">
       setInterval(async () => {
         try {
           const res = await fetch("<%= verification_status_check_path %>")

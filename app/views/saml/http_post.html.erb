@@ -1,7 +1,7 @@
 <% content_for :title, t(".title") %>
 <% unless current_identity.saml_debug? %>
   <% content_for :head do %>
-    <script type="text/javascript">
+    <script nonce="<%= content_security_policy_nonce %>">
         document.addEventListener("DOMContentLoaded", () => {
             document.forms[0].submit()
         })

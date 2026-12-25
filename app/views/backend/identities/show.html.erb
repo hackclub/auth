@@ -64,7 +64,7 @@
       <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
       <input type="hidden" name="identifiers[]" value="<%= @identity.public_id %>">
       <row gap-="1" align-="center">
-        <select name="_collection" style="border: none; flex: 1;" onchange="this.form.action = '/directory/collections/' + this.value + '/memberships/batch_create'">
+        <select name="_collection" style="border: none; flex: 1;" data-form-action="<%= batch_create_directory_collection_memberships_path("__VALUE__") %>">
           <option value="">— pick a group —</option>
           <% @dir_collections.each do |c| %>
             <option value="<%= c.slug %>"><%= c.name %> (<%= c.kind %>)</option>
@@ -265,7 +265,7 @@
                 <% if !sess.expired? %>
                   <% break_glass_tool(element: "span") do %>
                     <%= form_with url: revoke_session_backend_identity_path(@identity, session_id: sess.id), method: :post, local: true, style: "display:inline" do %>
-                      <button type="submit" size-="small" onclick="return confirm('revoke this session?')">revoke</button>
+                      <button type="submit" size-="small" data-confirm="revoke this session?">revoke</button>
                     <% end %>
                   <% end %>
                 <% end %>
@@ -309,7 +309,7 @@
           <label style="display: inline-flex; align-items: center; gap: 1ch; font-size: 0.85em; color: var(--foreground2); cursor: pointer; white-space: nowrap;" title="for users who refuse persona — document capture happens via their camera on our page instead">
             <input type="checkbox" name="skip_persona" value="1"> skip persona
           </label>
-          <button type="submit" is-="button" size-="small" onclick="return confirm('Open a manual verification call case and email a single-use link to <%= j @identity.primary_email %>?')">+ manual call case</button>
+          <button type="submit" is-="button" size-="small" data-confirm="Open a manual verification call case and email a single-use link to <%= @identity.primary_email %>?">+ manual call case</button>
         <% end %>
       <% end %>
     </row>
@@ -444,7 +444,7 @@
 
               <button type="submit" variant-="red" id="ban-submit" disabled>lock account</button>
 
-              <script>
+              <script nonce="<%= content_security_policy_nonce %>">
                 document.getElementById('ban-confirm-email').addEventListener('input', function(e) {
                   document.getElementById('ban-submit').disabled = e.target.value !== '<%= j @identity.primary_email %>';
                 });
