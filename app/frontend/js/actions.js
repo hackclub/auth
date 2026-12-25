@@ -36,7 +36,10 @@ on('click', '[data-history-back]', (_el, event) => {
   history.back();
 });
 
-on('click', '[data-href]', (el) => { window.location.href = el.dataset.href; });
+on('click', '[data-href]', (el) => {
+  const url = new URL(el.dataset.href, window.location.href);
+  if (url.protocol === 'http:' || url.protocol === 'https:') window.location.href = url;
+});
 on('click', '[data-focus]', (el) => document.getElementById(el.dataset.focus)?.focus());
 on('click', '[data-print]', () => window.print());
 

@@ -15,7 +15,7 @@ Rails.application.configure do
     policy.img_src :self, :data, :blob, :https
     policy.media_src :self, :blob
     policy.connect_src :self, "https://*.googleapis.com", "https://*.withpersona.com", *([ "http://#{vite}", "ws://#{vite}" ] if vite)
-    policy.frame_src :self, "https://*.withpersona.com"
+    policy.frame_src :self, "https://*.withpersona.com", "https://are-we-there-yet.hackclub.com"
     policy.worker_src :self, :blob
     policy.object_src :none
     policy.base_uri :self
