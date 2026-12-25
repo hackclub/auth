@@ -160,7 +160,10 @@ class SuperAdminConstraint
     return false unless session&.identity
 
     backend_user = session.identity.backend_user
-    backend_user&.super_admin? && backend_user&.active?
+    return false unless backend_user&.super_admin? && backend_user&.active?
+
+    login_attempt = session.login_attempt
+    !!(login_attempt&.authenticated_with_totp || login_attempt&.authenticated_with_webauthn)
   end
 end
 
