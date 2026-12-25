@@ -20,6 +20,7 @@
 #             oauth_authorized_application DELETE /oauth/authorized_applications/:id(.:format)                                                      doorkeeper/authorized_applications#destroy
 #                         oauth_token_info GET    /oauth/token/info(.:format)                                                                       doorkeeper/token_info#show
 #                        letter_opener_web        /letter_opener                                                                                    LetterOpenerWeb::Engine
+#                                          GET    /encrypted_blobs/blob/:token/*filename(.:format)                                                  stored_files/encrypted_blobs#show
 #                active_storage_encryption        /encrypted_blobs                                                                                  ActiveStorageEncryption::Engine
 #                       static_pages_index GET    /static_pages/index(.:format)                                                                     static_pages#index
 #                credentials_enroll_window GET    /credentials/enroll_window(.:format)                                                              credentials#enroll_window
@@ -104,15 +105,8 @@
 #    rails_conductor_inbound_email_sources POST   /rails/conductor/action_mailbox/inbound_emails/sources(.:format)                                  rails/conductor/action_mailbox/inbound_emails/sources#create
 #    rails_conductor_inbound_email_reroute POST   /rails/conductor/action_mailbox/:inbound_email_id/reroute(.:format)                               rails/conductor/action_mailbox/reroutes#create
 # rails_conductor_inbound_email_incinerate POST   /rails/conductor/action_mailbox/:inbound_email_id/incinerate(.:format)                            rails/conductor/action_mailbox/incinerates#create
-#                       rails_service_blob GET    /rails/active_storage/blobs/redirect/:signed_id/*filename(.:format)                               active_storage/blobs/redirect#show
-#                 rails_service_blob_proxy GET    /rails/active_storage/blobs/proxy/:signed_id/*filename(.:format)                                  active_storage/blobs/proxy#show
-#                                          GET    /rails/active_storage/blobs/:signed_id/*filename(.:format)                                        active_storage/blobs/redirect#show
-#                rails_blob_representation GET    /rails/active_storage/representations/redirect/:signed_blob_id/:variation_key/*filename(.:format) active_storage/representations/redirect#show
-#          rails_blob_representation_proxy GET    /rails/active_storage/representations/proxy/:signed_blob_id/:variation_key/*filename(.:format)    active_storage/representations/proxy#show
-#                                          GET    /rails/active_storage/representations/:signed_blob_id/:variation_key/*filename(.:format)          active_storage/representations/redirect#show
-#                       rails_disk_service GET    /rails/active_storage/disk/:encoded_key/*filename(.:format)                                       active_storage/disk#show
-#                update_rails_disk_service PUT    /rails/active_storage/disk/:encoded_token(.:format)                                               active_storage/disk#update
-#                     rails_direct_uploads POST   /rails/active_storage/direct_uploads(.:format)                                                    active_storage/direct_uploads#create
+#                       rails_service_blob GET    /rails/active_storage/blobs/redirect/:signed_id/*filename(.:format)                               stored_files/blobs#show
+#                rails_blob_representation GET    /rails/active_storage/representations/redirect/:signed_blob_id/:variation_key/*filename(.:format) stored_files/representations#show
 #
 # Routes for LetterOpenerWeb::Engine:
 #       letters GET  /                                letter_opener_web/letters#index
@@ -176,7 +170,29 @@ Rails.application.routes.draw do
   if Rails.env.development?
     mount LetterOpenerWeb::Engine, at: "/letter_opener"
   end
-  mount ActiveStorageEncryption::Engine, at: "/encrypted_blobs"
+  # stored files are staff only (StaffOnlyFiles) and only ever come in through our own forms.
+  # the encryption engine stays mounted because the gem builds its streaming urls from it, but
+  # none of its routes answer: its upload endpoints take anonymous blobs on any service
+  get "/encrypted_blobs/blob/:token/*filename", to: "stored_files/encrypted_blobs#show"
+  mount ActiveStorageEncryption::Engine, at: "/encrypted_blobs", constraints: ->(_) { false }
+
+  scope "/rails/active_storage" do
+    get "/blobs/redirect/:signed_id/*filename", to: "stored_files/blobs#show", as: :rails_service_blob
+    get "/representations/redirect/:signed_blob_id/:variation_key/*filename", to: "stored_files/representations#show", as: :rails_blob_representation
+  end
+
+  # url_for(attachment) and url_for(attachment.variant(...)) in the backend
+  direct :rails_storage_redirect do |model, options|
+    if model.respond_to?(:signed_id)
+      route_for(:rails_service_blob, model.signed_id(expires_in: ActiveStorage.urls_expire_in), model.filename, options)
+    else
+      route_for(:rails_blob_representation, model.blob.signed_id(expires_in: ActiveStorage.urls_expire_in), model.variation.key, model.blob.filename, options)
+    end
+  end
+
+  resolve("ActiveStorage::Blob") { |blob, options| route_for(:rails_storage_redirect, blob, options) }
+  resolve("ActiveStorage::Attachment") { |attachment, options| route_for(:rails_storage_redirect, attachment.blob, options) }
+  resolve("ActiveStorage::VariantWithRecord") { |variant, options| route_for(:rails_storage_redirect, variant, options) }
 
   # Image conversion routes
 

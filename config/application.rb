@@ -89,5 +89,7 @@ module IdentityVault
 
     # Use ImageMagick for image processing instead of VIPS
     config.active_storage.variant_processor = :mini_magick
+    # no direct uploads, disk service, or proxy endpoints: config/routes.rb draws the staff-only ones
+    config.active_storage.draw_routes = false
   end
 end

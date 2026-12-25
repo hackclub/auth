@@ -45,6 +45,7 @@ class Verification::VouchVerification < Verification
   has_many :break_glass_records, as: :break_glassable, class_name: "BreakGlassRecord", dependent: :destroy
 
   validates :evidence, presence: true
+  validate :evidence_type, on: :create
 
   aasm column: :status, timestamps: true, whiny_transitions: true, whiny_persistence: true do
     state :approved, initial: true
@@ -67,4 +68,13 @@ class Verification::VouchVerification < Verification
   def status_pending_partial     = "verifications/status/pending_document"
   def rejection_reason_name  = rejection_reason
   def rejection_reason_options = { retryable: [], fatal: [] }
+
+  private
+
+  def evidence_type
+    return unless evidence.attached?
+    return if evidence.content_type.in?(VerificationCase::Document::ALLOWED_CONTENT_TYPES)
+
+    errors.add(:evidence, "must be a JPEG, PNG, HEIC, or PDF")
+  end
 end

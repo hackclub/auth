@@ -8,6 +8,12 @@ RSpec.describe Verification::VouchVerification, type: :model do
 
   it_behaves_like "a verification type"
 
+  it "only takes images and PDFs as evidence" do
+    subject.evidence.attach(io: StringIO.new("<p>hi</p>"), filename: "a.html", content_type: "text/html")
+    expect(subject).not_to be_valid
+    expect(subject.errors[:evidence]).to be_present
+  end
+
   describe "#relevant_record" do
     it "returns nil" do
       expect(subject.relevant_record).to be_nil
