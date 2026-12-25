@@ -75,8 +75,7 @@ class SAMLController < ApplicationController
     render_saml_response(saml_response: response, sp_config: @sp_config)
 
   rescue SAML2::MissingMessage
-    # hotfix for zach email
-    @missing_message = true
+    @error = "This link is missing its SAML message. Start the sign-in again from the app you were logging into."
     render :error and return
   end
 
