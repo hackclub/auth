@@ -53,14 +53,7 @@ Doorkeeper.configure do
   # every time somebody will try to access the admin web interface.
   #
   admin_authenticator do
-    # Put your admin authentication logic here.
-    # Example implementation:
-    cu = Backend::User.find_by(id: session[:user_id])
-    if cu
-      head :forbidden unless cu.super_admin?
-    else
-      redirect_to backend_login_path, alert: "you need to be logged in!"
-    end
+    head :forbidden
   end
 
   # You can use your own model classes if you need to extend (or even override) default
