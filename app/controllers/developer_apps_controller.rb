@@ -176,9 +176,6 @@ class DeveloperAppsController < ApplicationController
     params.require(:program).permit(permitted)
   end
 
-  def admin?
-    backend_user = current_identity.backend_user
-    backend_user&.program_manager? || backend_user&.super_admin?
-  end
+  def admin? = policy(Program).admin?
   helper_method :admin?, :can_manage_app_wiring?, :wiring_context, :can_wire_any_entitlement?, :wireable_entitlements, :entitlement_visible?
 end

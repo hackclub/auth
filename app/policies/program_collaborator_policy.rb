@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class ProgramCollaboratorPolicy < ApplicationPolicy
+  include IdentityAware
+
   def accept?
     record.pending? && belongs_to_user?
   end
@@ -26,7 +28,6 @@ class ProgramCollaboratorPolicy < ApplicationPolicy
   end
 
   def admin?
-    backend_user = user.backend_user
-    backend_user&.program_manager? || backend_user&.super_admin?
+    program_manager? || super_admin?
   end
 end

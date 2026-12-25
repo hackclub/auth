@@ -9,6 +9,7 @@ class ApplicationController < ActionController::Base
 
   helper_method :detected_country_alpha2
 
+  before_action { Current.session = current_session }
   before_action :invalidate_v1_sessions, :authenticate_identity!, :set_honeybadger_context
 
   before_action :set_paper_trail_whodunnit
@@ -30,10 +31,7 @@ class ApplicationController < ActionController::Base
     !!current_identity&.backend_user&.directory_services_admin? && two_factor_session?
   end
 
-  def two_factor_session?
-    login_attempt = current_session&.login_attempt
-    !!(login_attempt&.authenticated_with_totp || login_attempt&.authenticated_with_webauthn)
-  end
+  def two_factor_session? = Current.two_factor_session?
 
 
   def invalidate_v1_sessions
