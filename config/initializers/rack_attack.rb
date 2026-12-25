@@ -1,9 +1,9 @@
 class Rack::Attack
-  # Normalize once per request: strip trailing slash and file extension so
-  # /login/ and /login.json can't bypass throttles. Memoized on the env hash.
+  # Key throttles on the path the router will actually match: unescaped, with repeated and trailing
+  # slashes squeezed (//login, /login/%41bc/verify and /login/ all route like /login...), and no format.
   class Request < ::Rack::Request
     def normalized_path
-      @normalized_path ||= path.to_s.chomp("/").sub(%r{\.\w+$}, "")
+      @normalized_path ||= ActionDispatch::Journey::Router::Utils.normalize_path(::Rack::Utils.unescape_path(path.to_s)).sub(%r{\.\w+$}, "")
     end
   end
 
