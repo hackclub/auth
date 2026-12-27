@@ -146,7 +146,8 @@ class Components::BackupCodesDisplay < Components::Base
       div(class: "backup-codes-actions") do
         button(
           type: "button",
-          onclick: safe("navigator.clipboard.writeText('#{@codes.join('\n')}').then(() => { this.textContent = '#{t('identity_backup_codes.copied')}'; setTimeout(() => this.textContent = '#{t('identity_backup_codes.copy_all')}', 2000); })")
+          data_copy_to_clipboard: @codes.join("\n"),
+          data_copied_label: t("identity_backup_codes.copied")
         ) do
           t "identity_backup_codes.copy_all"
         end
@@ -162,7 +163,7 @@ class Components::BackupCodesDisplay < Components::Base
 
         button(
           type: "button",
-          onclick: safe("window.print()"),
+          data_print: true,
           class: "secondary"
         ) do
           t "identity_backup_codes.print"
@@ -179,7 +180,7 @@ class Components::BackupCodesDisplay < Components::Base
           render_block(@confirmation_button_block) if @confirmation_button_block
         end
 
-        script do
+        script(nonce: helpers.content_security_policy_nonce) do
           raw safe <<~JS
             (function() {
               const checkbox = document.getElementById('codes-saved-check');

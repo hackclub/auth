@@ -15,13 +15,13 @@
       <% if @certificate.may_promote? %>
         <%= button_to "promote to signing", promote_backend_saml_certificate_path(@certificate),
           method: :post,
-          form: { style: "display:inline", onsubmit: "return confirm('switches signing to this cert. current signing cert becomes rollover so you can roll back. have SP admin panels ready.')" } %>
+          form: { style: "display:inline", data: { confirm: "switches signing to this cert. current signing cert becomes rollover so you can roll back. have SP admin panels ready." } } %>
       <% end %>
       <% if @certificate.may_retire? %>
         <%= button_to "retire", retire_backend_saml_certificate_path(@certificate),
           method: :post,
           style: "all:unset; color:var(--red); text-decoration:underline; cursor:pointer;",
-          form: { style: "display:inline", onsubmit: "return confirm('retire this cert? removes it from metadata, and retired is permanent.')" } %>
+          form: { style: "display:inline", data: { confirm: "retire this cert? removes it from metadata, and retired is permanent." } } %>
       <% end %>
     </row>
   </row>
@@ -78,7 +78,7 @@
   <column>
     <row align-="center between">
       <span style="color: var(--foreground2);">public certificate (PEM)</span>
-      <button size-="small" onclick="navigator.clipboard.writeText(document.getElementById('cert-pem').textContent).then(() => this.textContent = 'copied!')">copy</button>
+      <button size-="small" data-copy-to-clipboard="<%= @certificate.certificate %>" data-copied-label="copied!">copy</button>
     </row>
     <pre id="cert-pem" style="font-size: 0.8em; overflow-x: auto; padding: 1ch; background: var(--background2); border: 1px solid var(--foreground2);"><%= @certificate.certificate %></pre>
   </column>

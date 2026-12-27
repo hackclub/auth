@@ -3,10 +3,12 @@ module IdentityAware
 
   private
 
+  # staff powers outside /backend need what /backend needs: an active account on a session that
+  # passed totp or a passkey (a Backend::User user only exists once /backend has checked both)
   def backend_user
     case user
     when Backend::User then user
-    when Identity then user.backend_user
+    when Identity then user.backend_user if user.backend_user&.active? && Current.two_factor_session?
     end
   end
 

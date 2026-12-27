@@ -40,6 +40,7 @@ class IdentitiesController < ApplicationController
         # Prefill country from GeoIP if not provided
         @prefill_attributes[:country] ||= detected_country_alpha2
         @identity = Identity.new(@prefill_attributes)
+        @utm_params = extract_utm_params
     end
 
     def create
@@ -112,6 +113,7 @@ class IdentitiesController < ApplicationController
         attrs[:country] ||= detected_country_alpha2
         attrs[:onboarding_scenario] = @onboarding_scenario.class.slug
         attrs[:registration_ip] = request.remote_ip
+        attrs[:initial_utm] = extract_utm_params.presence
         @identity = Identity.new(attrs)
         @identity.email_typo_confirmed = params[:email_typo_confirmed] == "1"
 
@@ -239,6 +241,31 @@ class IdentitiesController < ApplicationController
 
     def portal_onboarding_scenario = @onboarding_scenario
 
+
+    UTM_KEYS = %w[utm_source utm_medium utm_campaign utm_term utm_content].freeze
+    UTM_MAX_LENGTH = 200
+
+    def extract_utm_params
+        utm = UTM_KEYS.each_with_object({}) do |key, hash|
+          value = params[key].presence&.truncate(UTM_MAX_LENGTH)
+          hash[key] = value if value
+        end
+
+        # Also check the OAuth return_to URL for forwarded UTMs
+        if utm.empty? && params[:return_to].present? && params[:return_to].start_with?("/oauth/authorize")
+          begin
+            query = URI.decode_www_form(URI.parse(params[:return_to]).query || "").to_h
+            UTM_KEYS.each do |key|
+              value = query[key].presence&.truncate(UTM_MAX_LENGTH)
+              utm[key] = value if value
+            end
+          rescue URI::InvalidURIError
+            # ignore
+          end
+        end
+
+        utm
+    end
     def identity_params = params.require(:identity).permit(:first_name, :last_name, :phone_number, :developer_mode, :saml_debug)
 
     public

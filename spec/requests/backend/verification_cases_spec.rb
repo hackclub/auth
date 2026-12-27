@@ -134,6 +134,7 @@ RSpec.describe "Backend verification cases", type: :request do
       expect(kase).to be_approved
       expect(kase.verification).to be_approved
       expect(kase.verification.reviewer).to eq(verifier)
+      expect(kase.identity.reload.ysws_eligible).to be(true)
     end
 
     it "records the selfie item as n/a when the case has no selfie at all" do

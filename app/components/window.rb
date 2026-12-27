@@ -14,8 +14,8 @@ class Components::Window < Components::Base
         div(class: "title-bar-text") { @window_title }
         if @close_url || @maximize_url
           div class: "title-bar-buttons" do
-            button(data_maximize: "", onclick: safe("window.location.href='#{@maximize_url}'")) if @maximize_url
-            button(data_close: "", onclick: safe("window.location.href='#{@close_url}'")) if @close_url
+            button(data_maximize: "", data_href: @maximize_url) if @maximize_url
+            button(data_close: "", data_href: @close_url) if @close_url
           end
         end
       end

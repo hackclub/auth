@@ -22,7 +22,7 @@
         <% end %>
       <% else %>
         <div class="result no">
-          <span>no, but my ID is <span style="font-family: monospace; font-weight: bold;"><%= current_identity.public_id %></span> though!</span> <a href="#" class="cp" onclick="navigator.clipboard.writeText(this.previousElementSibling.innerText); this.textContent='copied!'; event.preventDefault();">⧉ copy</a>
+          <span>no, but my ID is <span style="font-family: monospace; font-weight: bold;"><%= current_identity.public_id %></span> though!</span> <a href="#" class="cp" data-copy-to-clipboard="<%= current_identity.public_id %>" data-copied-label="copied!">⧉ copy</a>
         </div>
       <% end %>
     </div>

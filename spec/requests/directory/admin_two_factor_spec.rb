@@ -18,7 +18,7 @@ RSpec.describe "Directory admin needs a 2FA'd session", type: :request do
   end
 
   context "without 2FA" do
-    before { allow_any_instance_of(ApplicationController).to receive(:two_factor_session?).and_return(false) }
+    before { allow(Current).to receive(:two_factor_session?).and_return(false) }
 
     it "isn't a directory admin" do
       get directory_root_path

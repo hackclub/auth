@@ -12,13 +12,13 @@
               ["last 30 days", "last_30_days"],
               ["all time", "all_time"]
             ], @time_period),
-            onchange: "this.form.submit()" %>
+            data: { submit_on_change: true } %>
         <%= select_tag :scenario,
             options_for_select(
               [["all scenarios", ""]] + @available_scenarios.map { |s| [s, s] },
               @scenario
             ),
-            onchange: "this.form.submit()" %>
+            data: { submit_on_change: true } %>
       </row>
     <% end %>
   </row>

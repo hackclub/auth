@@ -1,0 +1,10 @@
+<script nonce="<%= content_security_policy_nonce %>">
+  (function() {
+    try {
+      const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = localStorage.getItem("theme") || (systemPrefersDark ? "dark" : "light");
+    } catch (e) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>

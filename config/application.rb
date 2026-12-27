@@ -57,7 +57,6 @@ module IdentityVault
     config.to_prepare do
       Doorkeeper::ApplicationController.layout "logged_out"
       Doorkeeper::ApplicationController.skip_before_action :authenticate_identity!
-      Backend::NoAuthController.skip_after_action :verify_authorized
     end
 
     config.session_store :cookie_store,
@@ -69,7 +68,7 @@ module IdentityVault
 
     config.middleware.insert_before 0, DomainRedirect if Rails.env.production?
 
-    config.audits1984.base_controller_class = "Backend::NoAuthController"
+    config.audits1984.base_controller_class = "Backend::EngineBaseController"
     config.audits1984.auditor_class = "Backend::User"
     config.audits1984.auditor_name_attribute = :username
 
@@ -89,5 +88,7 @@ module IdentityVault
 
     # Use ImageMagick for image processing instead of VIPS
     config.active_storage.variant_processor = :mini_magick
+    # no direct uploads, disk service, or proxy endpoints: config/routes.rb draws the staff-only ones
+    config.active_storage.draw_routes = false
   end
 end

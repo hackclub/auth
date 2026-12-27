@@ -12,6 +12,7 @@ module Backend
 
     helper_method :current_user, :user_signed_in?, :breadcrumbs
 
+    before_action { Current.session = current_session }
     before_action :authenticate_user!, :set_honeybadger_context
     before_action :require_2fa!
 
@@ -52,8 +53,7 @@ module Backend
     end
 
     def require_2fa!
-      login_attempt = current_session&.login_attempt
-      unless login_attempt&.authenticated_with_totp || login_attempt&.authenticated_with_webauthn
+      unless Current.two_factor_session?
         redirect_to root_path, alert: "You must authenticate with TOTP or passkey to access the backend."
       end
     end

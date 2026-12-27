@@ -1,0 +1,50 @@
+.scenario-stickers {
+  // the logo is a wide wordmark, so it can't live in the usual little square
+  .brand-logo.brand-logo--custom {
+    width: min(340px, 60vw);
+    height: auto;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  // the wordmark already ends in the Hack Club logo, so drop the "Hack Club x" before it
+  .brand-logo:not(.brand-logo--custom),
+  .brand-plus {
+    display: none;
+  }
+
+  // on the consent page "Hack Club Auth" follows the logo; let it wrap underneath on phones
+  .auth-brand {
+    flex-wrap: wrap;
+  }
+
+  .auth-container {
+    position: relative;
+    z-index: 1;
+  }
+
+  // sticker piles stay in the corners, behind the card, at any screen size
+  &::before,
+  &::after {
+    content: "";
+    position: fixed;
+    bottom: 0;
+    width: clamp(130px, 24vw, 380px);
+    height: clamp(150px, 27vw, 430px);
+    background: no-repeat bottom / contain;
+    pointer-events: none;
+  }
+
+  &::before {
+    left: 0;
+    background-image: url("../images/stickers/pile_left.webp");
+    background-position: left bottom;
+  }
+
+  &::after {
+    right: 0;
+    background-image: url("../images/stickers/pile_right.webp");
+    background-position: right bottom;
+  }
+}

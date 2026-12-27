@@ -223,6 +223,7 @@ module Backend
         if decision == "approve"
           verification.approve!
           @case.approve!
+          @case.identity.update!(ysws_eligible: true)
         else
           verification.mark_as_rejected!(params[:rejection_reason], params[:rejection_reason_details])
           @case.deny!

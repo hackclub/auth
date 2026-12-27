@@ -1,5 +1,6 @@
 import htmx from 'htmx.org';
-import { setup_copy } from '../js/click-to-copy.js';
+import '../js/click-to-copy.js';
+import '../js/actions.js';
 import '../js/data-confirm.js';
 import '../js/revoker-adapter-fields.js';
 import '../js/directory-picker.js';
@@ -13,10 +14,9 @@ import ThemeToggle from '../components/svelte/ThemeToggle.svelte';
 import DirectoryMemberPicker from '../components/svelte/DirectoryMemberPicker.svelte';
 
 window.htmx = htmx;
+htmx.config.inlineScriptNonce = document.querySelector('meta[name="csp-nonce"]')?.content ?? '';
 
 document.addEventListener('DOMContentLoaded', () => {
-  setup_copy();
-
   // Apply saved theme before anything renders
   const savedTheme = localStorage.getItem('hca-theme');
   if (savedTheme) {

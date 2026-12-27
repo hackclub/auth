@@ -1,4 +1,4 @@
-import FingerprintJS from '@fingerprintjs/fingerprintjs';
+import { hashComponents, loadSources, prepareForSources, sources } from '@fingerprintjs/fingerprintjs';
 
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('[Fingerprint] Script running');
@@ -22,10 +22,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Load fingerprint
   try {
     console.log('[Fingerprint] Loading FingerprintJS...');
-    const fp = await FingerprintJS.load();
-    const result = await fp.get();
-    fingerprintInput.value = result.visitorId;
-    console.log('[Fingerprint] Set fingerprint:', result.visitorId);
+    // domBlockers builds ad-blocker bait from selectors, some with onclick attributes, which the csp rejects
+    await prepareForSources();
+    const components = await loadSources(sources, { debug: false }, ['domBlockers'])();
+    // it only ever ran on android/webkit; everywhere else it hashed as undefined, so desktop ids don't change
+    components.domBlockers = { value: undefined, duration: 0 };
+    fingerprintInput.value = hashComponents(components);
+    console.log('[Fingerprint] Set fingerprint:', fingerprintInput.value);
   } catch (error) {
     console.error('Fingerprint collection failed:', error);
   }

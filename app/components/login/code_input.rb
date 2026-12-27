@@ -11,7 +11,7 @@ class Components::Login::CodeInput < Components::Base
   end
 
   def view_template
-    div(class: "code-input-container", onclick: safe("document.getElementById('#{@input_id}').focus()")) do
+    div(class: "code-input-container", data_focus: @input_id) do
       span(class: "code-prefix") { @prefix } if @prefix
       raw @form.text_field @field_name,
         required: true,

@@ -53,7 +53,7 @@
               ].each do |k, v|
                 leaf.call(k, v)
               %>
-                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" onclick="event.preventDefault()" aria-label="copy">⧉</a></li>
+                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" aria-label="copy">⧉</a></li>
               <% end %>
             </ul>
           </details>
@@ -71,7 +71,7 @@
               ].each do |k, v|
                 leaf.call(k, v)
               %>
-                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" onclick="event.preventDefault()" aria-label="copy">⧉</a></li>
+                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" aria-label="copy">⧉</a></li>
               <% end %>
             </ul>
           </details>
@@ -88,7 +88,7 @@
               ].each do |k, v|
                 leaf.call(k, v)
               %>
-                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" onclick="event.preventDefault()" aria-label="copy">⧉</a></li>
+                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" aria-label="copy">⧉</a></li>
               <% end %>
 
               <% if @verifications.any? %>
@@ -99,7 +99,7 @@
                       <% @verifications.each do |v| %>
                         <% vtype = v.type&.demodulize&.underscore&.humanize&.downcase || "unknown" %>
                         <% dump_lines << "verification: #{v.public_id} #{vtype} #{v.status} #{v.created_at.to_fs(:short)}" %>
-                        <li><span class="leaf"><%= v.public_id %> · <%= vtype %> · <b><%= v.status %></b> · <%= v.created_at.to_fs(:short) %></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v.public_id %>" onclick="event.preventDefault()" aria-label="copy">⧉</a></li>
+                        <li><span class="leaf"><%= v.public_id %> · <%= vtype %> · <b><%= v.status %></b> · <%= v.created_at.to_fs(:short) %></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v.public_id %>" aria-label="copy">⧉</a></li>
                       <% end %>
                     </ul>
                   </details>
@@ -113,7 +113,7 @@
                     <ul>
                       <% @vcases.each do |vc| %>
                         <% dump_lines << "vcase: #{vc.public_id} #{vc.status} #{vc.document_class || '—'} #{vc.created_at.to_fs(:short)}" %>
-                        <li><span class="leaf"><%= vc.public_id %> · <b><%= vc.status %></b> · <%= vc.document_class || "—" %> · <%= vc.created_at.to_fs(:short) %></span> <a href="#" class="cp" data-copy-to-clipboard="<%= vc.public_id %>" onclick="event.preventDefault()" aria-label="copy">⧉</a></li>
+                        <li><span class="leaf"><%= vc.public_id %> · <b><%= vc.status %></b> · <%= vc.document_class || "—" %> · <%= vc.created_at.to_fs(:short) %></span> <a href="#" class="cp" data-copy-to-clipboard="<%= vc.public_id %>" aria-label="copy">⧉</a></li>
                       <% end %>
                     </ul>
                   </details>
@@ -135,7 +135,7 @@
               ].each do |k, v|
                 leaf.call(k, v)
               %>
-                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" onclick="event.preventDefault()" aria-label="copy">⧉</a></li>
+                <li><span class="leaf"><span class="key"><%= k %>:</span> <span class="val"><%= v %></span></span> <a href="#" class="cp" data-copy-to-clipboard="<%= v %>" aria-label="copy">⧉</a></li>
               <% end %>
             </ul>
           </details>
@@ -196,7 +196,7 @@
                 <% @addresses.each do |addr| %>
                   <% is_primary = @ident.primary_address_id == addr.id %>
                   <% dump_lines << "address: #{addr.public_id}#{is_primary ? ' (primary)' : ''} #{addr.created_at.to_fs(:short)}" %>
-                  <li><span class="leaf"><%= addr.public_id %><%= " ★" if is_primary %> · <%= addr.created_at.to_fs(:short) %></span> <a href="#" class="cp" data-copy-to-clipboard="<%= addr.public_id %>" onclick="event.preventDefault()" aria-label="copy">⧉</a></li>
+                  <li><span class="leaf"><%= addr.public_id %><%= " ★" if is_primary %> · <%= addr.created_at.to_fs(:short) %></span> <a href="#" class="cp" data-copy-to-clipboard="<%= addr.public_id %>" aria-label="copy">⧉</a></li>
                 <% end %>
               </ul>
             </details>
@@ -231,20 +231,8 @@
       </ul>
 
       <div style="padding: 4px;">
-        <button id="copy-all-btn">⧉ Copy All</button>
+        <button id="copy-all-btn" data-copy-to-clipboard="<%= dump_lines.join("\n") %>" data-copied-label="✓ Copied!">⧉ Copy All</button>
       </div>
-      <pre id="copy-all-text" hidden><%= dump_lines.join("\n") %></pre>
-      <script>
-        document.getElementById("copy-all-btn").addEventListener("click", function() {
-          var text = document.getElementById("copy-all-text").textContent;
-          navigator.clipboard.writeText(text).then(function() {
-            var btn = document.getElementById("copy-all-btn");
-            var orig = btn.textContent;
-            btn.textContent = "✓ Copied!";
-            setTimeout(function() { btn.textContent = orig; }, 2000);
-          });
-        });
-      </script>
     </div>
   </div>
 </div>

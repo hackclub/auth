@@ -59,6 +59,10 @@ class ProgramPolicy < ApplicationPolicy
 
   def update_active? = admin?
 
+  def admin?
+    program_manager? || super_admin?
+  end
+
   def update_whoami? = admin?
 
   def view_secret?
@@ -111,9 +115,5 @@ class ProgramPolicy < ApplicationPolicy
 
   def collaborator?
     record.is_a?(Class) ? false : record.collaborator?(user)
-  end
-
-  def admin?
-    program_manager? || super_admin?
   end
 end
