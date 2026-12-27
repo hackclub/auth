@@ -30,7 +30,6 @@
 #                         backend_good_job        /backend/good_job                                                                                 GoodJob::Engine
 #                       backend_audit_logs GET    /backend/audit_logs(.:format)                                                                     backend/audit_logs#index
 #                             backend_root GET    /backend(.:format)                                                                                backend/static_pages#index
-#                            backend_login GET    /backend/login(.:format)                                                                          backend/static_pages#login
 #                       backend_slack_auth GET    /backend/auth/slack(.:format)                                                                     backend/sessions#new
 #              backend_auth_slack_callback GET    /backend/auth/slack/callback(.:format)                                                            backend/sessions#create
 #      backend_fake_slack_callback_for_dev POST   /backend/auth/slack/fake(.:format)                                                                backend/sessions#fake_slack_callback_for_dev
@@ -43,7 +42,6 @@
 #                             backend_user GET    /backend/users/:id(.:format)                                                                      backend/users#show
 #                                          PATCH  /backend/users/:id(.:format)                                                                      backend/users#update
 #                                          PUT    /backend/users/:id(.:format)                                                                      backend/users#update
-#                                          DELETE /backend/users/:id(.:format)                                                                      backend/users#destroy
 #            pending_backend_verifications GET    /backend/verifications/pending(.:format)                                                          backend/verifications#pending
 #             approve_backend_verification PATCH  /backend/verifications/:id/approve(.:format)                                                      backend/verifications#approve
 #              reject_backend_verification PATCH  /backend/verifications/:id/reject(.:format)                                                       backend/verifications#reject
@@ -61,12 +59,6 @@
 #                                          DELETE /backend/programs/:id(.:format)                                                                   backend/programs#destroy
 #                      backend_break_glass POST   /backend/break_glass(.:format)                                                                    backend/break_glass#create
 #                                     root GET    /                                                                                                 static_pages#index
-#                check_your_email_sessions GET    /sessions/check_your_email(.:format)                                                              sessions#check_your_email
-#                          verify_sessions GET    /sessions/verify(.:format)                                                                        sessions#verify
-#                         confirm_sessions POST   /sessions/confirm(.:format)                                                                       sessions#confirm
-#                             new_sessions GET    /sessions/new(.:format)                                                                           sessions#new
-#                                 sessions DELETE /sessions(.:format)                                                                               sessions#destroy
-#                                          POST   /sessions(.:format)                                                                               sessions#create
 #                       welcome_onboarding GET    /onboarding/welcome(.:format)                                                                     onboardings#welcome
 #                        signin_onboarding GET    /onboarding/signin(.:format)                                                                      onboardings#signin
 #                    basic_info_onboarding GET    /onboarding/basic_info(.:format)                                                                  onboardings#basic_info
@@ -213,7 +205,6 @@ Rails.application.routes.draw do
     get "dashboard/persona", to: "persona_dashboard#show", as: :persona_dashboard
     get "analytics", to: "analytics#show", as: :analytics
     root "static_pages#index", as: :root
-    get "login", to: "static_pages#login", as: :login
     get "session_dump", to: "static_pages#session_dump", as: :session_dump unless Rails.env.production?
     get "flash_test", to: "static_pages#flash_test", as: :flash_test unless Rails.env.production?
 
@@ -222,7 +213,7 @@ Rails.application.routes.draw do
     get "identity_picker/search", to: "identity_picker#search", as: :identity_picker_search
     post "hints/mark_seen", to: "hints#mark_seen", as: :hints_mark_seen
 
-    resources :users do
+    resources :users, except: [ :destroy ] do
       member do
         post :deactivate
         post :activate
@@ -264,7 +255,7 @@ Rails.application.routes.draw do
       end
     end
 
-    resources :identities do
+    resources :identities, only: [ :index, :show, :edit, :update ] do
       member do
         post :clear_slack_id
         post :reprovision_slack
@@ -356,18 +347,9 @@ Rails.application.routes.draw do
   get "/activity", to: "audit_logs#index", as: :audit_logs
 
   # Login system routes
-  resource :sessions, only: [ :new, :create, :destroy ] do
-    collection do
-      get :check_your_email
-      get :verify
-      post :confirm
-    end
-  end
-
   resource :identity, only: [ :edit, :update ] do
     collection do
       post :toggle_2fa
-      get :confirm_disable_2fa
     end
   end
 
