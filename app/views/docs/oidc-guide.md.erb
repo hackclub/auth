@@ -27,7 +27,9 @@ This returns all the endpoints and capabilities of our OIDC implementation. Most
 
 ### 1. Create an OAuth application
 
-Head to the [Developer Apps](<%= developer_apps_path %>) page and create a new app. Make sure to:
+First turn on Developer mode: go to [auth.hackclub.com/identity/edit](<%= edit_identity_path %>), check the **Developer mode** box and save.
+
+Then head to the [Developer Apps](<%= developer_apps_path %>) page and create a new app. Make sure to:
 - Set your redirect URI (e.g., `https://arcade.hackclub.com/auth/callback`)
 - Note your Client ID and Client Secret
 
