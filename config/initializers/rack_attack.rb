@@ -69,6 +69,10 @@ class Rack::Attack
     req.ip if req.normalized_path == "/oauth/token" && req.post?
   end
 
+  throttle("identity_lookup/ip", limit: 60, period: 1.minute) do |req|
+    req.ip if req.normalized_path == "/api/v1/identities/lookup" && req.post?
+  end
+
   throttle("global/ip", limit: 1000, period: 1.hour) do |req|
     req.ip unless req.normalized_path.start_with?("/api/", "/oauth/")
   end

@@ -1,0 +1,14 @@
+{
+  identity: @identity && {
+    id: @identity.public_id,
+    first_name: @identity.first_name,
+    last_name: @identity.last_name,
+    legal_first_name: @identity.legal_first_name,
+    legal_last_name: @identity.legal_last_name,
+    primary_email: @identity.primary_email,
+    slack_id: @identity.slack_id,
+    birthday: @identity.birthday,
+    verification_status: @identity.verification_status
+  }.compact_blank,
+  matched_by: @matched_by
+}

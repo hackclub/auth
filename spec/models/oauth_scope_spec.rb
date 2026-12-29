@@ -7,7 +7,7 @@ RSpec.describe OAuthScope do
       expect(scope_names).to contain_exactly(
         "openid", "email", "name", "profile", "phone", "birthdate",
         "address", "verification_status", "slack_id", "legal_name",
-        "basic_info", "set_slack_id", "groups", "created_at"
+        "basic_info", "set_slack_id", "groups", "created_at", "identity_lookup"
       )
     end
 
@@ -136,6 +136,10 @@ RSpec.describe OAuthScope do
       expect(described_class::COMMUNITY_ALLOWED).to contain_exactly(
         "openid", "profile", "email", "name", "slack_id", "verification_status"
       )
+    end
+
+    it "keeps identity_lookup out of every tier, so it can't be granted from the UI" do
+      expect(described_class::SUPER_ADMIN_SCOPES).not_to include("identity_lookup")
     end
 
     it "keeps groups official-only, since only hq_official apps can have exposures" do

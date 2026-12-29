@@ -97,6 +97,7 @@ For OIDC-specific scopes and claims, see the <%= link_to "OpenID Connect guide",
 | `address` | Mailing addresses | HQ only             |
 | `created_at` | Account creation date | HQ only             |
 | `set_slack_id` | Ability to associate Slack IDs | HQ only, deprecated |
+| `identity_lookup` | Look up any identity by Slack ID or email | HQ only, granted by hand |
 ## Error Responses
 
 <div class="banner info">
@@ -177,3 +178,38 @@ List all identities that have authorized your application.
   ]
 %><%= render_api_example(template: "api/v1/identities/index", identities: identities) %>
 ```
+
+### POST /api/v1/identities/lookup
+
+Find one identity by exact Slack ID or email, even if it hasn't authorized your application.
+
+This skips user consent, so the `identity_lookup` scope can't be requested or assigned from the UI, and every match is logged on the identity.
+
+**Authentication:** Program key with the `identity_lookup` scope required
+
+**Parameters (JSON body):**
+- `slack_id` - Tried first
+- `email` - Tried if there's no match on `slack_id`
+
+At least one is required.
+
+**Response:** `matched_by` is `slack_id` or `email`. When nobody matches, both values are `null`. Empty fields are left out.
+
+```json
+{
+  "identity": {
+    "id": "ident!abc123",
+    "first_name": "Heidi",
+    "last_name": "Hacksworth",
+    "legal_first_name": "Adelheid",
+    "legal_last_name": "Hacksworth",
+    "primary_email": "heidi@hackclub.com",
+    "slack_id": "U0123456789",
+    "birthday": "2010-06-15",
+    "verification_status": "needs_submission"
+  },
+  "matched_by": "slack_id"
+}
+```
+
+`birthday` is what the person entered, so don't treat it as proof of age.

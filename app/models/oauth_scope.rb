@@ -149,6 +149,11 @@ class OAuthScope
       name: "set_slack_id",
       description: "Associate Slack IDs with identities",
       icon: "slack"
+    ),
+    new(
+      name: "identity_lookup",
+      description: "Look up any identity by Slack ID or email, without its authorization",
+      icon: "private"
     )
   ].freeze
 
@@ -158,7 +163,8 @@ class OAuthScope
   # groups is official-only: entitlements can only be exposed to hq_official apps
   HQ_OFFICIAL_SCOPES = (COMMUNITY_ALLOWED + %w[basic_info birthdate phone address groups created_at]).freeze
   SUPER_ADMIN_SCOPES = (HQ_OFFICIAL_SCOPES + %w[legal_name]).freeze
-  # set_slack_id intentionally omitted from all tiers — valid but not assignable via UI
+  # set_slack_id and identity_lookup intentionally omitted from all tiers — valid but not assignable via UI.
+  # identity_lookup skips user consent entirely, so granting it takes a console.
 
   def self.find(name)
     BY_NAME[name.to_s]

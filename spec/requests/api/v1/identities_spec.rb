@@ -273,4 +273,75 @@ RSpec.describe "API::V1::Identities", type: :request do
       end
     end
   end
+
+  describe "POST /api/v1/identities/lookup" do
+    let(:program) { create(:program, scopes: "identity_lookup") }
+
+    def lookup(key: program.program_key, **params)
+      post "/api/v1/identities/lookup", params: params, headers: { "Authorization" => "Bearer #{key}" }, as: :json
+      response.parsed_body
+    end
+
+    it "finds an identity that never authorized the program and logs it" do
+      json = nil
+      expect { json = lookup(slack_id: identity.slack_id) }
+        .to change { PublicActivity::Activity.where(key: "identity.api_lookup", trackable: identity, owner: program).count }.by(1)
+
+      expect(response).to have_http_status(:ok)
+      expect(json["matched_by"]).to eq("slack_id")
+      expect(json["identity"]).to include(
+        "id" => identity.public_id,
+        "first_name" => identity.first_name,
+        "last_name" => identity.last_name,
+        "legal_first_name" => identity.legal_first_name,
+        "birthday" => identity.birthday.iso8601
+      )
+      expect(json["identity"].keys).not_to include("addresses", "phone_number")
+    end
+
+    it "falls back to the email, ignoring case" do
+      json = lookup(slack_id: "U0NOBODY", email: " #{identity.primary_email.upcase} ")
+
+      expect(json["matched_by"]).to eq("email")
+      expect(json["identity"]["id"]).to eq(identity.public_id)
+    end
+
+    it "prefers the Slack ID when the two match different people" do
+      json = lookup(slack_id: identity.slack_id, email: create(:identity).primary_email)
+
+      expect(json["identity"]["id"]).to eq(identity.public_id)
+    end
+
+    it "returns nulls when nobody matches, including deleted and partial matches" do
+      deleted = create(:identity)
+      deleted.destroy!
+      other = create(:identity)
+
+      expect(lookup(slack_id: deleted.slack_id)).to eq("identity" => nil, "matched_by" => nil)
+      expect(lookup(email: other.primary_email.first(5))).to eq("identity" => nil, "matched_by" => nil)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "needs a Slack ID or an email" do
+      lookup(slack_id: " ")
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it "refuses programs without the scope" do
+      lookup(key: create(:program, :with_all_scopes).program_key, slack_id: identity.slack_id)
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "refuses programs that aren't HQ official" do
+      program.update_columns(trust_level: Program.trust_levels[:community_trusted])
+      lookup(slack_id: identity.slack_id)
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "refuses user tokens, even with the scope" do
+      token = create(:oauth_token, resource_owner: identity, application: program, scopes: "identity_lookup")
+      lookup(key: token.token, slack_id: identity.slack_id)
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
 end

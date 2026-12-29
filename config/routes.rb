@@ -504,6 +504,8 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :identities, only: [ :show, :index ] do
+        # POST so the email and Slack ID stay out of URLs and access logs
+        post :lookup, on: :collection
         member do
           post :set_slack_id
         end
