@@ -4,6 +4,9 @@ module OnboardingScenarios
       # Optional slug for /join/:slug routing. Default: no slug
       def slug = nil
 
+      # OAuth apps can select a scenario without exposing it at /join/:slug.
+      def direct_join? = true
+
       def find_by_slug(slug)
         return nil if slug.blank?
         descendants&.find { |k| k.slug && k.slug.to_s == slug.to_s }
