@@ -177,7 +177,7 @@ class IdentitiesController < ApplicationController
             return OnboardingScenarios::LegacyMigration
         elsif params[:route_context] == "join"
             scenario = OnboardingScenarios::Base.find_by_slug(params[:slug])
-            return scenario if scenario
+            return scenario if scenario&.direct_join?
         end
 
         # Check if this is an OAuth flow with a program that has a custom onboarding scenario
